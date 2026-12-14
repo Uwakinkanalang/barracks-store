@@ -24,3 +24,6 @@ The UI currently presents Cash on Delivery and a GCash manual-confirmation optio
 - Add an admin dashboard with role-protected product, inventory, and order management.
 - Integrate a live payment provider and verify webhook signatures.
 - Configure shipping rates, privacy policy, terms, and order notifications.
+
+## Quartermaster admin dashboard
+Open `/admin.html` on the deployed store. Before signing in, set a strong `ADMIN_PASSWORD` environment variable on the Railway service. Keep this password private and rotate it if it is shared. The dashboard uses this password to protect product creation/editing/archive, stock updates, and order status management. Admin access stays disabled until the variable is configured.
