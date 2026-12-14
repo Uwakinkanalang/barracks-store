@@ -36,7 +36,7 @@ app.post("/api/orders", async (req,res) => {
     for (const item of items) {
       const [p] = await sql`SELECT id,name,price FROM products WHERE id = ${item.id} AND active = true`;
       if (!p || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) continue;
-      orderItems.push({id:p.id,name:p.name,price:p.price,quantity:item.quantity});
+      orderItems.push({id:p.id,name:p.name,price:p.price,quantity:item.quantity,size:typeof item.size==="string"?item.size:null,color:typeof item.color==="string"?item.color:null});
       total += p.price * item.quantity;
     }
     if (!orderItems.length) return res.status(400).json({error:"No valid items in cart."});
