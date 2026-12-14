@@ -45,6 +45,25 @@ app.patch("/api/admin/orders/:id",requireAdmin,async(req,res)=>{
     res.json({ok:true});
   }catch(e){console.error(e);res.status(500).json({error:"Could not update order."});}
 });
+
+// Public order lookup: require both the order reference and checkout email.
+const trackingAttempts = new Map();
+app.post("/api/track-order", async (req,res) => {
+  const orderId=String(req.body?.orderId||"").trim();
+  const email=String(req.body?.email||"").trim().toLowerCase();
+  if(!orderId||!email||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:"Enter the order reference and the email used at checkout."});
+  const key=req.ip||"unknown";const now=Date.now();const recent=(trackingAttempts.get(key)||[]).filter(t=>now-t<10*60*1000);
+  if(recent.length>=20)return res.status(429).json({error:"Too many lookup attempts. Please try again in a few minutes."});
+  recent.push(now);trackingAttempts.set(key,recent);
+  if(!sql)return res.status(503).json({error:"Order tracking is temporarily unavailable."});
+  try{
+    const rows=await sql`SELECT id,customer_email,payment_method,total_centavos,status,created_at,items FROM orders WHERE id::text=${orderId} AND lower(customer_email)=${email} LIMIT 1`;
+    if(!rows.length)return res.status(404).json({error:"We couldn't find an order matching those details. Check the reference and email, then try again."});
+    const order=rows[0];
+    res.json({orderId:order.id,status:order.status,paymentMethod:order.payment_method,total:order.total_centavos,createdAt:order.created_at,items:Array.isArray(order.items)?order.items.map(item=>({name:item.name,quantity:item.quantity,size:item.size,color:item.color})):[]});
+  }catch(e){console.error(e);res.status(500).json({error:"We couldn't retrieve that order right now. Please try again."});}
+});
+
 app.get("/api/health", (_req,res) => res.json({ ok:true, database:!!sql }));
 app.get("/api/products", async (_req,res) => {
   try {
