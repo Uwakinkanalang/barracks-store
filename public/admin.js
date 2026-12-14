@@ -17,3 +17,9 @@ $("product-form").onsubmit=async e=>{e.preventDefault();const original=$("p-orig
 $("refresh-orders").onclick=()=>loadOrders().catch(e=>alert(e.message));
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("products-panel").hidden=b.dataset.tab!=="products";$("orders-panel").hidden=b.dataset.tab!=="orders";});
 boot().catch(e=>$("login-message").textContent=e.message);
+
+function applyAdminProductFilters(){const q=$("admin-product-search")?.value.trim().toLowerCase()||"";const mode=$("admin-product-filter")?.value||"all";document.querySelectorAll("#product-rows tr").forEach(row=>{const text=row.textContent.toLowerCase();const archived=row.querySelector(".is-hidden")!==null;row.hidden=!(text.includes(q)&&(mode==="all"||(mode==="active"&&!archived)||(mode==="archived"&&archived)));});}
+function applyAdminOrderFilter(){const q=$("admin-order-search")?.value.trim().toLowerCase()||"";document.querySelectorAll("#order-list .order-card").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q);});}
+$("admin-product-search")?.addEventListener("input",applyAdminProductFilters);
+$("admin-product-filter")?.addEventListener("change",applyAdminProductFilters);
+$("admin-order-search")?.addEventListener("input",applyAdminOrderFilter);
