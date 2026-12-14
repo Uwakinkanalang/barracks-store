@@ -144,3 +144,21 @@ body.modal-open{overflow:hidden}
  .proof-strip>div>span{top:11px}
  .cart-button{padding:10px}
 }
+
+/* Cleaner, quieter storefront layout */
+.ticker{height:25px;padding:6px;font-size:9px;letter-spacing:1.6px}
+.hero{min-height:510px;padding-top:65px;padding-bottom:45px}
+.hero-sub,.hero-meta,.marquee,.proof-strip{display:none!important}
+.hero h1{margin:16px 0 24px}
+.hero-art{height:340px}
+.section{padding-top:70px;padding-bottom:78px}
+.section-head{margin-bottom:24px}
+.shop-tools{margin-bottom:12px}
+.tracking{padding-top:65px;padding-bottom:65px}
+.tracking-layout{grid-template-columns:.7fr 1fr;align-items:center}
+.tracking-copy p{max-width:250px;color:#aeb5a3;font-size:13px;line-height:1.6}
+.manifesto{padding-top:55px;padding-bottom:55px}
+.manifesto-mark{font-size:88px}
+.manifesto h2{font-size:58px}
+@media(max-width:800px){.hero{min-height:430px;padding-top:48px}.hero-art{height:270px}.tracking-layout{grid-template-columns:1fr}.tracking-copy p{max-width:none}}
+@media(max-width:520px){.hero{min-height:390px}.hero-art{height:230px}.section{padding-top:55px;padding-bottom:58px}.section-head h2{font-size:48px}}
