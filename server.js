@@ -28,7 +28,23 @@ app.post("/api/admin/products",requireAdmin,async(req,res)=>{if(!sql)return res.
 app.put("/api/admin/products/:id",requireAdmin,async(req,res)=>{if(!sql)return res.status(503).json({error:"Database is not connected."});const p=req.body||{};if(!String(p.name||"").trim()||!String(p.category||"").trim()||!Number.isInteger(p.price)||p.price<0||!Number.isInteger(p.stock)||p.stock<0)return res.status(400).json({error:"Enter valid product details and stock."});try{const rows=await sql`UPDATE products SET name=${p.name.trim()},category=${p.category.trim().toUpperCase()},price=${p.price},image_url=${p.image||""},sizes=${Array.isArray(p.sizes)?p.sizes:[]},colors=${Array.isArray(p.colors)?p.colors:[]},description=${p.description||""},stock=${p.stock},active=${p.active!==false} WHERE id=${req.params.id} RETURNING id`;if(!rows.length)return res.status(404).json({error:"Product not found."});res.json({ok:true});}catch(e){console.error(e);res.status(500).json({error:"Could not update product."});}});
 app.delete("/api/admin/products/:id",requireAdmin,async(req,res)=>{if(!sql)return res.status(503).json({error:"Database is not connected."});try{const rows=await sql`UPDATE products SET active=false WHERE id=${req.params.id} RETURNING id`;if(!rows.length)return res.status(404).json({error:"Product not found."});res.json({ok:true});}catch(e){console.error(e);res.status(500).json({error:"Could not archive product."});}});
 app.get("/api/admin/orders",requireAdmin,async(_req,res)=>{if(!sql)return res.status(503).json({error:"Database is not connected."});try{res.json(await sql`SELECT id,customer_name,customer_email,shipping_address,payment_method,notes,items,total_centavos,status,created_at FROM orders ORDER BY created_at DESC LIMIT 200`);}catch(e){console.error(e);res.status(500).json({error:"Could not load orders."});}});
-app.patch("/api/admin/orders/:id",requireAdmin,async(req,res)=>{if(!sql)return res.status(503).json({error:"Database is not connected."});const allowed=["pending","confirmed","processing","shipped","completed","cancelled"];if(!allowed.includes(req.body?.status))return res.status(400).json({error:"Invalid order status."});try{const rows=await sql`UPDATE orders SET status=${req.body.status} WHERE id=${req.params.id} RETURNING id`;if(!rows.length)return res.status(404).json({error:"Order not found."});res.json({ok:true});}catch(e){console.error(e);res.status(500).json({error:"Could not update order."});}});
+app.patch("/api/admin/orders/:id",requireAdmin,async(req,res)=>{
+  if(!sql)return res.status(503).json({error:"Database is not connected."});
+  const allowed=["pending","confirmed","processing","shipped","completed","cancelled"];
+  const nextStatus=req.body?.status;
+  if(!allowed.includes(nextStatus))return res.status(400).json({error:"Invalid order status."});
+  try{
+    if(nextStatus==="cancelled"){
+      const [row]=await sql`WITH cancelled AS (UPDATE orders SET status='cancelled' WHERE id=${req.params.id} AND status <> 'cancelled' RETURNING items), quantities AS (SELECT id,SUM(quantity)::integer AS quantity FROM cancelled,jsonb_to_recordset(cancelled.items) AS x(id text,quantity integer) GROUP BY id), restored AS (UPDATE products p SET stock=p.stock+quantities.quantity FROM quantities WHERE p.id=quantities.id RETURNING p.id) SELECT (SELECT COUNT(*) FROM cancelled) AS changed`;
+      if(!row)return res.status(404).json({error:"Order not found."});
+      if(Number(row.changed)===0)return res.status(409).json({error:"This order is already cancelled."});
+      return res.json({ok:true,stockRestored:true});
+    }
+    const rows=await sql`UPDATE orders SET status=${nextStatus} WHERE id=${req.params.id} AND status <> ${"cancelled"} RETURNING id`;
+    if(!rows.length)return res.status(409).json({error:"Order not found or already cancelled. Cancelled orders cannot be reopened."});
+    res.json({ok:true});
+  }catch(e){console.error(e);res.status(500).json({error:"Could not update order."});}
+});
 app.get("/api/health", (_req,res) => res.json({ ok:true, database:!!sql }));
 app.get("/api/products", async (_req,res) => {
   try {
