@@ -49,9 +49,15 @@ app.post("/api/orders", async (req,res) => {
     const orderItems = [];
     let total = 0;
     for (const item of items) {
-      const [p] = await sql`SELECT id,name,price FROM products WHERE id = ${item.id} AND active = true`;
-      if (!p || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) continue;
-      orderItems.push({id:p.id,name:p.name,price:p.price,quantity:item.quantity,size:typeof item.size==="string"?item.size:null,color:typeof item.color==="string"?item.color:null});
+      const [p] = await sql`SELECT id,name,price,sizes,colors,stock FROM products WHERE id = ${item.id} AND active = true`;
+      if (!p) return res.status(400).json({error:"One of the products in your cart is no longer available. Please refresh your cart."});
+      if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) return res.status(400).json({error:"Please check the quantity for "+p.name+"."});
+      const size = typeof item.size === "string" ? item.size : null;
+      const color = typeof item.color === "string" ? item.color : null;
+      if (size && Array.isArray(p.sizes) && p.sizes.length && !p.sizes.includes(size)) return res.status(400).json({error:"The selected size for "+p.name+" is no longer available."});
+      if (color && Array.isArray(p.colors) && p.colors.length && !p.colors.includes(color)) return res.status(400).json({error:"The selected color for "+p.name+" is no longer available."});
+      if (Number(p.stock) < item.quantity) return res.status(409).json({error:"Not enough stock for "+p.name+". Available: "+p.stock+"."});
+      orderItems.push({id:p.id,name:p.name,price:p.price,quantity:item.quantity,size,color});
       total += p.price * item.quantity;
     }
     if (!orderItems.length) return res.status(400).json({error:"No valid items in cart."});
