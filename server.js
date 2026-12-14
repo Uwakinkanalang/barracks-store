@@ -33,7 +33,7 @@ app.get("/api/health", (_req,res) => res.json({ ok:true, database:!!sql }));
 app.get("/api/products", async (_req,res) => {
   try {
     if (sql) {
-      const rows = await sql`SELECT id, name, category, price, image_url AS image, sizes, colors, description FROM products WHERE active = true ORDER BY created_at DESC`;
+      const rows = await sql`SELECT id, name, category, price, image_url AS image, sizes, colors, description, stock FROM products WHERE active = true ORDER BY created_at DESC`;
       if (rows.length) return res.json(rows);
     }
     res.json(demoProducts);
