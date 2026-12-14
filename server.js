@@ -61,7 +61,37 @@ app.post("/api/orders", async (req,res) => {
       total += p.price * item.quantity;
     }
     if (!orderItems.length) return res.status(400).json({error:"No valid items in cart."});
-    const [order] = await sql`INSERT INTO orders (customer_name, customer_email, shipping_address, payment_method, notes, items, total_centavos, status) VALUES (${customer.name},${customer.email},${address},${paymentMethod},${notes || ""},${JSON.stringify(orderItems)},${total},'pending') RETURNING id`;
+    // Lock and reserve all requested products atomically before creating the order.
+    const [order] = await sql`
+      WITH line_items AS MATERIALIZED (
+        SELECT id, quantity FROM jsonb_to_recordset(${JSON.stringify(orderItems)}::jsonb) AS x(id text, quantity integer)
+      ),
+      requested AS MATERIALIZED (
+        SELECT id, SUM(quantity)::integer AS quantity FROM line_items GROUP BY id
+      ),
+      locked AS MATERIALIZED (
+        SELECT p.id, p.stock, r.quantity FROM products p
+        JOIN requested r ON r.id = p.id WHERE p.active = true
+        ORDER BY p.id FOR UPDATE OF p
+      ),
+      ready AS MATERIALIZED (
+        SELECT COUNT(*) = (SELECT COUNT(*) FROM requested)
+          AND COALESCE(BOOL_AND(stock >= quantity), false) AS ok FROM locked
+      ),
+      decremented AS (
+        UPDATE products p SET stock = p.stock - locked.quantity
+        FROM locked, ready WHERE p.id = locked.id AND ready.ok RETURNING p.id
+      ),
+      created AS (
+        INSERT INTO orders (customer_name, customer_email, shipping_address, payment_method, notes, items, total_centavos, status)
+        SELECT ${customer.name}, ${customer.email}, ${address}, ${paymentMethod}, ${notes || ""},
+          ${JSON.stringify(orderItems)}::jsonb, ${total}, 'pending'
+        WHERE (SELECT COUNT(*) FROM decremented) = (SELECT COUNT(*) FROM requested)
+        RETURNING id
+      )
+      SELECT id FROM created
+    `;
+    if (!order) return res.status(409).json({error:"Stock changed during checkout. Refresh your cart and try again."});
     res.status(201).json({orderId:order.id,total,paymentMethod,status:"pending"});
   } catch (e) { console.error(e); res.status(500).json({error:"Order could not be placed."}); }
 });
