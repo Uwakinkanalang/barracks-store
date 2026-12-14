@@ -9,3 +9,33 @@
 .admin-body tr[hidden],.admin-body .order-card[hidden]{display:none!important}
 .admin-body button:focus-visible,.admin-body a:focus-visible,.admin-body input:focus-visible,.admin-body select:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
 @media(max-width:520px){.admin-filters{grid-template-columns:1fr;padding:11px}.admin-order-search{max-width:none}}
+
+/* Order fulfilment workspace */
+.order-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px;gap:12px;align-items:end;margin-bottom:14px}
+.order-tools .admin-order-search{max-width:none;margin:0}
+.admin-status-filter{display:block;color:#aeb99a;font-size:8px;font-weight:800;letter-spacing:1.3px}
+.admin-status-filter select{width:100%;height:40px;margin-top:7px;padding:0 11px;background:#10140e;border:1px solid #3c4633;color:#e9e8dc;font:11px 'DM Sans'}
+.order-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:16px}
+.order-count{padding:11px 12px;background:#141a12;border:1px solid #303a29;display:flex;justify-content:space-between;align-items:center;gap:5px}
+.order-count span{font-size:7px;letter-spacing:1px;color:#9ba58a;font-weight:800}
+.order-count b{font:800 22px 'Barlow Condensed';color:#dce5c8}
+.order-card{transition:border-color .18s,transform .18s}
+.order-card:hover{border-color:#64734d;transform:translateY(-1px)}
+.order-total{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.order-status{display:inline-block;background:#303b28;color:#d5e1b8}
+.order-status.is-active{background:#34432a;color:#c8d99b}
+.order-status.is-hidden{background:#3b3027;color:#d6ad8c}
+.order-timeline{display:flex;gap:4px;margin:15px 0 2px}
+.order-timeline span{position:relative;flex:1;text-align:center;padding-top:12px;color:#697360;font-size:7px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-top:2px solid #343d2e}
+.order-timeline span:before{content:"";position:absolute;top:-5px;left:calc(50% - 4px);width:7px;height:7px;border-radius:50%;background:#343d2e}
+.order-timeline span.done{color:#b8c994;border-color:#758858}
+.order-timeline span.done:before{background:#a7b77b}
+.order-timeline span.current{color:#edf0df}
+.timeline-cancelled{display:block;margin:15px 0 2px;padding:9px 11px;background:#392a22;color:#e0a987;font-size:8px;font-weight:800;letter-spacing:1.2px}
+.order-update{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.order-update select{min-width:145px}
+.update-hint{color:#748068;font-size:7px;letter-spacing:1px;font-weight:800}
+.order-update select:disabled{opacity:.55;cursor:not-allowed}
+.order-update select.is-saving{border-color:#a7b77b}
+@media(max-width:760px){.order-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.order-tools{grid-template-columns:1fr}.order-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.order-timeline span{font-size:6px}.order-bottom{align-items:flex-end}.order-update select{min-width:125px}}
