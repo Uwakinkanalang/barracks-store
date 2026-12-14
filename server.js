@@ -8,10 +8,10 @@ app.use(express.static(path.join(__dirname, "public")));
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
 
 const demoProducts = [
-  { id: "tee-01", name: "Barracks Core Tee", category: "APPAREL", price: 49900, image: "", sizes: ["S","M","L","XL","2XL"], colors: ["Black","Olive","Sand"], description: "Everyday uniform. Heavyweight military-inspired streetwear." },
-  { id: "tee-02", name: "Unit Operations Tee", category: "APPAREL", price: 54900, image: "", sizes: ["S","M","L","XL","2XL"], colors: ["Black","Olive"], description: "Built for the ones who show up." },
-  { id: "cap-01", name: "Barracks Field Cap", category: "ACCESSORIES", price: 39900, image: "", sizes: ["One size"], colors: ["Black","Olive"], description: "Low-profile cap with an adjustable fit." },
-  { id: "mug-01", name: "Barracks Camp Mug", category: "GEAR", price: 29900, image: "", sizes: ["One size"], colors: ["Black"], description: "Your daily fuel, on and off duty." }
+  { id: "tee-01", name: "Barracks Core Tee", category: "APPAREL", price: 49900, image: "", sizes: ["S","M","L","XL","2XL"], colors: ["Black","Olive","Sand"], description: "Everyday uniform. Heavyweight military-inspired streetwear.", stock: 25 },
+  { id: "tee-02", name: "Unit Operations Tee", category: "APPAREL", price: 54900, image: "", sizes: ["S","M","L","XL","2XL"], colors: ["Black","Olive"], description: "Built for the ones who show up.", stock: 20 },
+  { id: "cap-01", name: "Barracks Field Cap", category: "ACCESSORIES", price: 39900, image: "", sizes: ["One size"], colors: ["Black","Olive"], description: "Low-profile cap with an adjustable fit.", stock: 15 },
+  { id: "mug-01", name: "Barracks Camp Mug", category: "GEAR", price: 29900, image: "", sizes: ["One size"], colors: ["Black"], description: "Your daily fuel, on and off duty.", stock: 30 }
 ];
 
 const crypto = require("crypto");
