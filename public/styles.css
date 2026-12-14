@@ -78,3 +78,5 @@ footer{border-top:1px solid var(--line)}
 .product[hidden]{display:none!important}
 .product .add:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:760px){.catalog-photo{padding:8px}.product-info>p:not(.stock-note){min-height:0}}
+
+.stock-note.low{color:#d8a27d;font-weight:800;letter-spacing:1px}.stock-note:not(.low){color:#a7b77b}
